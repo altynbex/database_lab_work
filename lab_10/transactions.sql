@@ -1,5 +1,4 @@
 -- 1)
-
 CREATE TABLE accounts (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -27,7 +26,6 @@ select * from products;
 
 
 -- 2)
-
 BEGIN;
 
 UPDATE accounts
@@ -48,7 +46,6 @@ select * from accounts;
 
 
 -- 3)
-
 BEGIN;
 
 UPDATE accounts
@@ -67,7 +64,6 @@ select * from accounts WHERE name = 'Alice';
 
 
 -- 4)
-
 BEGIN;
 
 UPDATE accounts
@@ -97,50 +93,37 @@ select * from accounts;
 
 -- 5)
 -- TERMINAL 1
-
 BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
 select * from products WHERE shop = 'Joe''s Shop';
 
 -- TERMINAL 2
-
 BEGIN;
 
 DELETE FROM products WHERE shop = 'Joe''s Shop';
-
 INSERT INTO products (shop, product, price)
 VALUES ('Joe''s Shop', 'Fanta', 3.50);
-
 COMMIT;
 
 -- TERMINAL 1
-
 select * from products WHERE shop = 'Joe''s Shop';
-
 COMMIT;
-
 -- a) First: Coke and Pepsi. Second: Fanta.
 -- b) READ COMMITTED sees newly committed changes.
 -- c) Each query receives a new snapshot.
 
-
 -- 6)
-
-
 DELETE FROM products WHERE shop = 'Joe''s Shop';
 
 INSERT INTO products (shop, product, price) VALUES
 ('Joe''s Shop', 'Coke', 2.50),
 ('Joe''s Shop', 'Pepsi', 3.00);
-
 -- TERMINAL 1
-
 BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 
 select * from products WHERE shop = 'Joe''s Shop';
 
 -- TERMINAL 2
-
 BEGIN;
 
 DELETE FROM products WHERE shop = 'Joe''s Shop';
@@ -151,20 +134,15 @@ VALUES ('Joe''s Shop', 'Fanta', 3.50);
 COMMIT;
 
 -- TERMINAL 1
-
 select * from products WHERE shop = 'Joe''s Shop';
-
 COMMIT;
-
 -- a) Terminal 1 sees Coke and Pepsi both times.
 -- b) SERIALIZABLE provides a consistent transaction view.
 -- c) SERIALIZABLE provides stronger isolation than READ COMMITTED.
 
 
 -- 7)
-
 -- TERMINAL 1
-
 BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
 SELECT MAX(price), MIN(price)
@@ -172,7 +150,6 @@ FROM products
 WHERE shop = 'Joe''s Shop';
 
 -- TERMINAL 2
-
 BEGIN;
 
 INSERT INTO products (shop, product, price)
@@ -181,13 +158,11 @@ VALUES ('Joe''s Shop', 'Sprite', 4.00);
 COMMIT;
 
 -- TERMINAL 1
-
 SELECT MAX(price), MIN(price)
 FROM products
 WHERE shop = 'Joe''s Shop';
 
 COMMIT;
-
 -- a) No, Terminal 1 does not see Sprite.
 -- b) Phantom read means new rows appear in repeated queries.
 -- c) SERIALIZABLE prevents phantom reads.
@@ -195,9 +170,7 @@ COMMIT;
 
 
 -- 8)
-
 -- TERMINAL 1
-
 BEGIN TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 select * from products WHERE shop = 'Joe''s Shop';
@@ -205,34 +178,23 @@ select * from products WHERE shop = 'Joe''s Shop';
 -- TERMINAL 2
 
 BEGIN;
-
 UPDATE products
 SET price = 99.99
 WHERE product = 'Fanta';
-
 -- TERMINAL 1
-
 select * from products WHERE shop = 'Joe''s Shop';
-
 -- TERMINAL 2
-
 ROLLBACK;
-
 -- TERMINAL 1
-
 select * from products WHERE shop = 'Joe''s Shop';
-
 COMMIT;
-
 -- a) No, PostgreSQL does not allow dirty reads.
 -- b) Dirty read means reading uncommitted data.
 -- c) READ UNCOMMITTED can produce incorrect results.
 -- PostgreSQL treats it as READ COMMITTED.
 
-
 -- 9) INDEPENDENT EXERCISE 1
 -- TRANSFER $200 FROM BOB TO WALLY
-
 DO $$
 DECLARE
     bob_balance DECIMAL(10,2);
@@ -265,20 +227,14 @@ END $$;
 
 select * from accounts;
 
-
 -- 10)
-
 BEGIN;
-
 INSERT INTO products (shop, product, price)
 VALUES ('Test Shop', 'Test Product', 10.00);
-
 SAVEPOINT first_savepoint;
-
 UPDATE products
 SET price = 15.00
 WHERE product = 'Test Product';
-
 SAVEPOINT second_savepoint;
 
 DELETE FROM products
@@ -289,18 +245,14 @@ ROLLBACK TO SAVEPOINT first_savepoint;
 COMMIT;
 
 select * from products;
-
--- Final price = 10.00.
-
+-- Final price = 10
 
 -- 11)
 
 INSERT INTO accounts (name, balance)
 VALUES ('Shared Account', 100.00);
 
-
 BEGIN;
-
 SELECT balance
 FROM accounts
 WHERE name = 'Shared Account'
@@ -310,25 +262,19 @@ UPDATE accounts
 SET balance = balance - 80
 WHERE name = 'Shared Account'
 AND balance >= 80;
-
 COMMIT;
-
 select * from accounts
 WHERE name = 'Shared Account';
-
 -- First withdrawal succeeds.
 -- Second withdrawal fails because balance = 20.
 -- Row locking prevents simultaneous incorrect withdrawals.
 
-
 -- 12)
-
 CREATE TABLE sells (
     shop VARCHAR(100),
     product VARCHAR(100),
     price DECIMAL(10,2)
 );
-
 INSERT INTO sells (shop, product, price) VALUES
 ('Shop A', 'Item 1', 10.00),
 ('Shop A', 'Item 2', 20.00);
@@ -352,29 +298,18 @@ SET price = 40.00
 WHERE product = 'Item 2';
 
 COMMIT;
-
 -- SALLY: TERMINAL 1
-
 SELECT MIN(price)
 FROM sells
 WHERE shop = 'Shop A';
 
--- MAX = 20, MIN = 30.
--- MAX < MIN.
-
--- SOLUTION
-
 BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
-
 SELECT MAX(price), MIN(price)
 FROM sells
 WHERE shop = 'Shop A';
-
 COMMIT;
 
-
 -- 13)
-
 -- 1)
 -- Atomicity: all operations succeed or fail.
 -- Consistency: database remains valid.
@@ -418,9 +353,7 @@ COMMIT;
 -- Uncommitted changes are rolled back
 -- after a database crash.
 
-
--- 14) FINAL CHECK
-
+-- 14)
 select * from accounts;
 select * from products;
 select * from sells;
